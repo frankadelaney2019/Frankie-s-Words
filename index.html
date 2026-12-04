@@ -201,6 +201,7 @@ main.gm .ponly { display: none; }
     <p class="hint" id="hint">Tap Hear it, then try saying it yourself.</p>
     <div class="dots" id="dots" aria-label="Recent tries"></div>
     <p class="tip" id="tip"></p>
+    <button class="btn fill" id="backAll" type="button" hidden>Back to all words</button>
     <div class="actions">
       <button class="btn fill" id="hear" type="button">Hear it</button>
       <button class="btn" id="slow" type="button">Hear it slowly</button>
@@ -403,7 +404,7 @@ function renderChips() {
     var b = document.createElement("button");
     b.type = "button"; b.className = "chip"; b.textContent = g === "Phrase" ? "Phrases" : (g === "Sentence" ? "Sentences" : (g === "Story" ? "Stories" : (g === "Mine" ? "My words" : g)));
     b.setAttribute("aria-pressed", String(g === state.group));
-    b.addEventListener("click", function () { stopAll(); state.group = g; state.idx = 0; render(); });
+    b.addEventListener("click", function () { stopAll(); state.group = g; state.idx = 0; render(); if (!current()) { $("backAll").focus(); } });
     box.appendChild(b);
   });
 }
@@ -426,11 +427,15 @@ function renderStage() {
     $("hint").textContent = state.group === "Mine" ? "Add your own word below." : "Mark words as got it and they show up here.";
     $("tip").textContent = "";
     ["hear","slow","recBtn","star","rep","prev","next"].forEach(function (id) { $(id).disabled = true; });
+    document.querySelectorAll(".rate .btn").forEach(function (b) { b.disabled = true; });
+    $("backAll").hidden = false;
     $("play").hidden = true;
     return;
   }
   wordEl.style.fontSize = "";
   ["hear","slow","recBtn","star","rep","prev","next"].forEach(function (id) { $(id).disabled = false; });
+  document.querySelectorAll(".rate .btn").forEach(function (b) { b.disabled = false; });
+  $("backAll").hidden = true;
   $("cat").textContent = w.cat === "Phrase" ? "Phrase practice" : (w.cat === "Sentence" ? "Sentence practice" : (w.cat === "Story" ? "Story: " + w.sub + " (" + w.n + " of " + w.of + ")" : (w.cat === "Mine" ? "My word" : w.cat + " sound")));
   setPic(w);
   wordEl.className = "word" + ((w.cat === "Phrase" || w.text.length > 9) ? " phrase" : "") + ((w.cat === "Sentence" || w.cat === "Story") ? " sentence" : "");
@@ -540,6 +545,10 @@ $("star").addEventListener("click", function () {
   if (state.stars[w.key]) delete state.stars[w.key]; else state.stars[w.key] = 1;
   saveStars();
   if (state.group === "Starred") { render(); } else { renderStage(); renderGrid(); renderMeter(); }
+});
+$("backAll").addEventListener("click", function () {
+  stopAll(); state.group = "All"; state.idx = 0; render();
+  $("hear").focus();
 });
 $("rep").addEventListener("click", function () {
   var w = current(); if (!w) return;
